@@ -1,0 +1,292 @@
+/* =====================================================================
+   FlexConfort – retoque visual
+   Se carga después de flexconfort.css, así que lo que hay aquí tiene prioridad.
+   ===================================================================== */
+
+/* ---------- Escenario para fotos de producto ----------
+   Las fotos son recortes (fondo blanco o transparente). En vez de dejarlas
+   flotando sobre gris, se apoyan sobre una luz suave con su sombra en el suelo. */
+.stage {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(115% 85% at 50% 34%, #fff 0 42%, var(--color-turquoise-50) 100%);
+}
+.stage::after {               /* sombra de contacto */
+  content: "";
+  position: absolute;
+  left: 24%; right: 24%; bottom: 10%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(6 29 99 / .2), transparent);
+  transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .45s;
+  z-index: 0;
+}
+.stage-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  padding: 11% 12% 15%;
+  mix-blend-mode: multiply;   /* el blanco de la foto desaparece en el fondo */
+  transition: transform .45s cubic-bezier(.2,.7,.2,1);
+  z-index: 1;
+}
+.stage-sm .stage-img { padding: 10%; }
+.stage-sm::after { display: none; }
+
+/* ---------- Tarjeta de producto ---------- */
+.pcard {
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  transition: border-color .25s, box-shadow .25s;
+}
+.pcard:hover { border-color: color-mix(in oklab, var(--color-turquoise) 45%, transparent); box-shadow: 0 14px 30px -18px rgb(6 29 99 / .35); }
+.pcard:hover .stage-img { transform: translateY(-5%); }
+.pcard:hover .stage::after { transform: scaleX(.78); opacity: .55; }
+.pcard { position: relative; }
+.pcard-link { color: inherit; outline: none; }
+.pcard-link::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; }   /* toda la tarjeta es clicable */
+.pcard:has(.pcard-link:focus-visible) { outline: 3px solid var(--color-turquoise); outline-offset: 3px; }
+.pcard-foot { margin-top: auto; padding-top: .5rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pcard-add {
+  position: relative; z-index: 4;
+  display: inline-flex; align-items: center; gap: .35rem;
+  min-height: 2.5rem; padding: 0 .9rem;
+  border-radius: 999px; border: 1.5px solid var(--color-navy);
+  color: var(--color-navy); font-weight: 700; font-size: .85rem;
+  background: #fff;
+  transition: background-color .2s, color .2s, border-color .2s, transform .15s;
+}
+.pcard-add:hover { background: var(--color-navy); color: #fff; }
+.pcard-add:active { transform: scale(.94); }
+.pcard-add:focus-visible { outline: 3px solid var(--color-turquoise); outline-offset: 2px; }
+.pcard-add.is-added { background: var(--color-turquoise-700); border-color: var(--color-turquoise-700); color: #fff; }
+.pcard-more { font-size: .8rem; font-weight: 700; color: var(--color-turquoise-700); white-space: nowrap; }
+@media (max-width: 639px) {
+  .pcard-add { min-width: 2.5rem; padding: 0; justify-content: center; }
+  .pcard-add span, .pcard-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+.pcard-body { display: flex; flex: 1; flex-direction: column; gap: .35rem; padding: .9rem 1rem 1.1rem; }
+.pcard-name { font-family: var(--font-display); font-weight: 700; color: var(--color-navy); line-height: 1.25; }
+.pcard-desc {
+  color: var(--color-muted); font-size: .875rem; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* ---------- Garabatos a tinta alrededor de la vitrina ---------- */
+.doodles { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; color: var(--color-navy); }
+.doodles .ink {
+  fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: fx-draw .8s cubic-bezier(.6,0,.3,1) var(--d, 0s) forwards;
+}
+.doodles .spark { transform-box: fill-box; transform-origin: center; animation: fx-twinkle 2.6s ease-in-out calc(var(--d) + .8s) infinite; }
+.doodles .spark .ink { animation-delay: var(--d); }
+.doodles .vib { transform-box: fill-box; transform-origin: 0 50%; animation: fx-draw .5s ease var(--d) forwards, fx-vib 1.3s ease-in-out calc(var(--d) + .5s) infinite; }
+.doodles .zz {
+  font-family: var(--font-flex); font-weight: 700; fill: var(--color-turquoise-700);
+  transform-box: fill-box; transform-origin: 50% 100%; opacity: 0;
+  animation: fx-zz 3.6s ease-in-out var(--d) infinite;
+}
+.doodles .label {
+  font-family: var(--font-flex); font-weight: 700; font-size: 34px; fill: var(--color-orange);
+  transform-box: fill-box; transform-origin: center; opacity: 0;
+  animation: fx-pop .6s cubic-bezier(.2,.8,.3,1.4) var(--d) forwards;
+}
+@keyframes fx-draw { to { stroke-dashoffset: 0; } }
+@keyframes fx-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.6) rotate(25deg); opacity: .45; } }
+@keyframes fx-vib { 0%, 100% { opacity: .25; transform: translateX(0) scale(.88); } 50% { opacity: 1; transform: translateX(5px) scale(1); } }
+@keyframes fx-zz { 0% { opacity: 0; transform: translate(0, 10px) scale(.7); } 20% { opacity: 1; } 70% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -24px) scale(1.15) rotate(-10deg); } }
+@keyframes fx-pop { from { opacity: 0; transform: translateY(10px) rotate(-2deg) scale(.9); } to { opacity: 1; transform: rotate(-7deg); } }
+
+/* ---------- Nota manuscrita junto a un título ---------- */
+.has-note { position: relative; }
+.hand-note {
+  position: absolute; left: calc(100% + .5rem); top: -1.1rem;
+  display: flex; align-items: flex-end; gap: .1rem;
+  white-space: nowrap; pointer-events: none;
+  font-family: var(--font-flex); font-weight: 700; font-size: 1.45rem; color: var(--color-orange);
+}
+.hand-note > span { transform: rotate(-6deg); display: inline-block; }
+.hand-note svg { width: 3.2rem; height: 2rem; margin-bottom: -.6rem; fill: none; stroke: var(--color-navy); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hand-note path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.fx-on .hand-note:not(.is-in) > span { opacity: 0; }
+.fx-on .hand-note:not(.is-in) path { stroke-dashoffset: 1; }
+.fx-on .hand-note.is-in path { animation: fx-undraw .7s ease forwards; }
+.fx-on .hand-note.is-in path + path { animation-delay: .55s; }
+.fx-on .hand-note.is-in > span { animation: fx-pop .6s cubic-bezier(.2,.8,.3,1.4) .5s both; }
+@keyframes fx-undraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (max-width: 767px) { .hand-note { display: none; } }
+
+/* ---------- Textura de papel en la portada ---------- */
+[data-hero]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .11 0 0 0 0 .39 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Barra de pedido flotante ---------- */
+.cartbar {
+  position: fixed; z-index: 35; left: 0; right: 0; margin-inline: auto;
+  bottom: max(.75rem, env(safe-area-inset-bottom));
+  width: min(30rem, calc(100% - 1.5rem));
+  display: flex; align-items: center; gap: .85rem;
+  padding: .55rem .55rem .55rem .7rem;
+  border-radius: 999px;
+  background: var(--color-navy); color: #fff;
+  box-shadow: 0 18px 40px -12px rgb(6 29 99 / .55);
+  transform: translateY(170%);
+  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.cartbar-on .cartbar { transform: none; }
+.cartbar:focus-visible { outline: 3px solid var(--color-turquoise); outline-offset: 3px; }
+.cartbar-icon { position: relative; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; background: rgb(255 255 255 / .12); }
+.cartbar-icon b { position: absolute; top: -.2rem; right: -.25rem; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 999px; background: var(--color-orange); font-size: .7rem; line-height: 1.2rem; text-align: center; }
+.cartbar-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.cartbar-text span { font-size: .8rem; color: rgb(255 255 255 / .7); }
+.cartbar-text strong { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cartbar-cta { margin-left: auto; display: inline-flex; align-items: center; gap: .35rem; padding: .7rem 1.1rem; border-radius: 999px; background: linear-gradient(to right, var(--color-orange), #ff7a45); font-weight: 700; font-size: .9rem; white-space: nowrap; }
+.wa-float { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+@media (max-width: 767px) { .cartbar-on .wa-float { transform: translateY(-4.6rem); } }
+
+/* Foto que "vuela" al pedido */
+.fx-fly { position: fixed; z-index: 70; pointer-events: none; object-fit: contain; mix-blend-mode: multiply; }
+
+@media (prefers-reduced-motion: reduce) {
+  .doodles .ink, .hand-note path { animation: none !important; stroke-dashoffset: 0 !important; }
+  .doodles .spark, .doodles .vib { animation: none !important; }
+  .doodles .zz, .doodles .label { animation: none !important; opacity: 1 !important; }
+  .cartbar, .wa-float { transition: none; }
+}
+
+/* ---------- Vitrina de la portada ---------- */
+.showcase { position: relative; width: 100%; max-width: min(21rem, calc(100vw - 2rem)); margin-inline: auto; }
+@media (min-width: 40rem) { .showcase { max-width: min(30rem, calc(100vw - 2rem)); } }
+.showcase-stage { position: relative; aspect-ratio: 1; }
+.showcase-stage::before {      /* mancha suave detrás */
+  content: ""; position: absolute; inset: 6% 4% 12%;
+  border-radius: 46% 54% 52% 48% / 52% 44% 56% 48%;
+  background: radial-gradient(circle at 45% 40%, #fff 0 20%, var(--color-turquoise-100) 75%);
+}
+.showcase-floor {               /* la onda del logo hace de suelo */
+  position: absolute; left: 7%; bottom: 7%;
+  width: 86%; height: auto; color: var(--color-turquoise);
+  opacity: .7;
+}
+.showcase-img {
+  position: absolute; inset: 4% 10% 18%;
+  width: 80%; height: 78%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transform: translateY(16px) scale(.94);
+  transition: opacity .6s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.showcase-img.is-on { opacity: 1; transform: none; }
+.showcase-caption {
+  margin-top: .25rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.showcase-link { display: flex; flex-direction: column; min-width: 0; color: var(--color-navy); }
+.showcase-link:hover .showcase-name { text-decoration: underline; text-underline-offset: 3px; }
+.showcase-name { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
+.showcase-price { color: var(--color-turquoise-700); font-weight: 700; font-variant-numeric: tabular-nums; }
+.showcase-dots { display: flex; gap: .4rem; flex-shrink: 0; }
+.showcase-dots button {
+  width: .6rem; height: .6rem; border-radius: 999px;
+  background: color-mix(in oklab, var(--color-navy) 18%, transparent);
+  transition: width .3s, background-color .3s;
+  position: relative;
+}
+.showcase-dots button::before { content: ""; position: absolute; inset: -12px -6px; }  /* área táctil */
+.showcase-dots button[aria-pressed="true"] { width: 1.6rem; background: var(--color-orange); }
+.showcase-dots button:focus-visible { outline: 2px solid var(--color-turquoise); outline-offset: 3px; }
+
+/* ---------- Categorías: fichas ligeras ---------- */
+.cat-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 9.5rem;
+  gap: .75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-inline: -1rem; padding: .25rem 1rem .75rem;
+  scrollbar-width: none;
+}
+.cat-row::-webkit-scrollbar { display: none; }
+@media (min-width: 64rem) {
+  .cat-row { grid-auto-flow: row; grid-template-columns: repeat(7, 1fr); overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+.cat-tile {
+  scroll-snap-align: start;
+  display: flex; flex-direction: column; gap: .5rem;
+  padding: 1rem;
+  border-radius: 1.1rem;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  transition: background-color .25s, border-color .25s;
+}
+.cat-tile .icon-badge { transition: background .25s, color .25s; }
+.cat-tile:hover { background: var(--color-turquoise-50); border-color: color-mix(in oklab, var(--color-turquoise) 40%, transparent); }
+.cat-tile:hover .icon-badge { background: var(--color-navy); color: #fff; }
+.cat-tile:focus-visible { outline: 3px solid var(--color-turquoise); outline-offset: 2px; }
+.cat-name { font-family: var(--font-display); font-weight: 800; color: var(--color-navy); line-height: 1.2; font-size: .95rem; }
+.cat-count { margin-top: auto; font-size: .8rem; color: var(--color-muted); }
+
+/* =====================================================================
+   Capa de animación (fx.js). Todo lo de aquí abajo solo actúa cuando
+   fx.js está activo (clase .fx-on en <html>).
+   ===================================================================== */
+
+/* Lenis (scroll suave) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Palabras enmascaradas para los titulares */
+.fx-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.fx-wi { display: inline-block; will-change: transform; }
+
+/* Lienzo 3D del hero (detrás del contenido) */
+.fx-orbs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Fichas de categoría: halo que sigue al cursor */
+.fx-on .cat-tile {
+  background:
+    radial-gradient(220px circle at var(--mx, -300px) var(--my, -300px), rgb(10 191 204 / .16), transparent 70%),
+    #fff;
+}
+.fx-on .cat-tile:hover { background:
+    radial-gradient(220px circle at var(--mx, -300px) var(--my, -300px), rgb(10 191 204 / .2), transparent 70%),
+    #fff; }
+
+/* Tarjetas con inclinación 3D */
+.fx-on .pcard { transform-style: preserve-3d; }
+
+/* Vitrina: la inclinación necesita perspectiva */
+.fx-on .showcase-stage { transform-style: preserve-3d; }
+
+/* "Así de fácil es comprar": punto que recorre la línea y pasos que se activan */
+.fx-runner {
+  position: absolute; top: 2.55rem; left: 16%;
+  width: 1rem; height: 1rem; margin-left: -.5rem;
+  border-radius: 999px; background: var(--color-orange);
+  box-shadow: 0 0 0 6px rgb(255 73 27 / .18), 0 6px 16px rgb(255 73 27 / .45);
+  pointer-events: none; z-index: 1;
+}
+.fx-step > span:first-child { transition: background-color .35s, color .35s, transform .45s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.fx-step.is-active > span:first-child {
+  background: var(--color-navy); color: #fff; transform: translateY(-4px) scale(1.06);
+  box-shadow: 0 18px 30px -14px rgb(6 29 99 / .55);
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .stage-img, .stage::after, .showcase-img, .showcase-dots button { transition: none; }
+  .pcard:hover .stage-img { transform: none; }
+}
